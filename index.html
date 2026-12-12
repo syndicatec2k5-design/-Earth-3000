@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Earth 3000 — Your first home</title>
+<style>
+:root{--ink:#17251f;--muted:#718078;--green:#6e9c76;--cream:#f4f0e6;--panel:#fffdf8;--gold:#e4b85c}
+*{box-sizing:border-box}body{margin:0;background:#e9eee7;color:var(--ink);font:15px/1.4 Inter,ui-sans-serif,system-ui,Segoe UI,sans-serif}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:10px 14px;background:#243e33;color:white;font-weight:700}button:hover{filter:brightness(1.12)}button:disabled{opacity:.4;cursor:not-allowed}
+.app{max-width:1440px;margin:auto;min-height:100vh;display:grid;grid-template-columns:1fr 310px;gap:16px;padding:16px}
+.main{min-width:0}.top{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 14px}.brand{font-weight:950;letter-spacing:.12em;font-size:19px}.brand span{color:#759b68}.tag{font-size:12px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase}
+.stats{display:flex;gap:8px;flex-wrap:wrap}.stat{background:white;border:1px solid #e0e7de;border-radius:12px;padding:8px 12px;font-size:13px}.stat b{margin-left:5px}
+.scene{position:relative;height:min(72vh,680px);min-height:480px;overflow:hidden;border-radius:22px;background:linear-gradient(135deg,#b8d5b5,#e2e5c9 55%,#a9c59f);box-shadow:0 18px 50px #314d3420}
+.sky{position:absolute;inset:0;background:radial-gradient(circle at 78% 15%,#fff8cf 0 5%,transparent 5.5%),linear-gradient(#d9e8d1 0 56%,#a7c59c 56%)} 
+.ground{position:absolute;width:78%;height:76%;left:11%;top:13%;transform:rotateX(55deg) rotateZ(-1deg);background:#d8c9a9;border:12px solid #f8f1dc;box-shadow:0 20px 0 #819d76;border-radius:10px}
+.room{position:absolute;background:#eadfc8;border:8px solid #fff8e9;box-shadow:inset 0 0 0 2px #cdbd9e}
+.kitchen{left:8%;top:10%;width:39%;height:33%}.living{left:47%;top:10%;width:45%;height:42%}.bedroom{left:8%;top:46%;width:39%;height:43%}.bath{left:47%;top:56%;width:45%;height:33%}
+.window{position:absolute;top:4%;left:24%;width:45%;height:23%;background:#a9d8e3;border:6px solid #fff7e9;border-radius:4px}
+.counter{position:absolute;left:5%;top:42%;width:90%;height:17%;background:#b68d67;border:5px solid #f5e5c9;border-radius:6px;box-shadow:0 5px #8b674d}
+.sofa{position:absolute;left:18%;top:39%;width:62%;height:30%;background:#769b83;border:7px solid #e9d5b6;border-radius:15px;box-shadow:0 6px #597763}
+.table{position:absolute;left:38%;top:24%;width:25%;height:23%;background:#b88a5c;border:5px solid #f2dfbd;border-radius:50%}
+.bed{position:absolute;left:17%;top:25%;width:65%;height:49%;background:#b6c6d6;border:7px solid #f7f0df;border-radius:10px}
+.pillow{position:absolute;left:8%;top:10%;width:30%;height:24%;background:#fff;border-radius:7px}
+.plant{position:absolute;font-size:27px;filter:drop-shadow(0 3px 1px #7775)}
+.obj{position:absolute;z-index:3;cursor:pointer;user-select:none;transition:transform .15s;filter:drop-shadow(0 4px 2px #0002);font-size:30px}
+.obj:hover{transform:translateY(-5px) scale(1.08)}.obj small{display:block;font-size:10px;text-align:center;background:#fffdf0dd;padding:2px 5px;border-radius:8px;font-weight:800}
+#player{position:absolute;z-index:8;left:48%;top:58%;font-size:35px;transition:left .12s,top .12s;filter:drop-shadow(0 5px 2px #0004);pointer-events:none}
+.player-label{position:absolute;z-index:8;left:calc(48% - 15px);top:calc(58% + 34px);font-size:10px;font-weight:900;background:#fff;padding:2px 6px;border-radius:8px;pointer-events:none}
+.hint{position:absolute;bottom:14px;left:14px;background:#fffdf0e8;padding:9px 12px;border-radius:12px;font-size:12px;color:#526258}
+.sidebar{background:var(--panel);border:1px solid #e2e8df;border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:16px;box-shadow:0 12px 40px #314d3410}
+h2{font-size:17px;margin:0 0 8px}.muted{color:var(--muted);font-size:13px}.money{font-size:25px;font-weight:900}.meter{height:8px;background:#e9eee7;border-radius:99px;overflow:hidden;margin-top:5px}.meter i{display:block;height:100%;background:#78a77b;border-radius:99px;transition:width .25s}
+.need{margin:9px 0}.needline{display:flex;justify-content:space-between;font-size:12px;font-weight:750}
+.task{padding:10px;background:#f0f4ed;border-radius:12px;margin-top:7px;font-size:13px}.task.done{opacity:.55;text-decoration:line-through}
+.action{display:flex;gap:7px;flex-wrap:wrap}.action button{font-size:12px;padding:9px 10px}.secondary{background:#e8eee5;color:#263d30}
+#message{min-height:42px;background:#f8f2df;border-radius:12px;padding:10px;font-size:12px;color:#655637}
+.overlay{position:fixed;inset:0;background:#13251dcc;display:grid;place-items:center;padding:20px;z-index:20}.modal{width:min(440px,100%);background:#fffdf7;border-radius:22px;padding:25px;box-shadow:0 20px 80px #0005}.modal h1{font-size:30px;line-height:1.05;margin:8px 0}.modal input{width:100%;padding:13px;border:1px solid #ccd8cb;border-radius:12px;margin:12px 0;font:inherit}
+@media(max-width:850px){.app{grid-template-columns:1fr;padding:10px}.scene{height:56vh;min-height:420px}.sidebar{display:grid;grid-template-columns:1fr 1fr}.sidebar>section:first-child,.sidebar>#message{grid-column:1/-1}}
+@media(max-width:520px){.stats{gap:5px}.stat{padding:7px;font-size:11px}.sidebar{display:flex}.scene{min-height:390px}.obj{font-size:25px}}
+</style>
+</head>
+<body>
+<div class="overlay" id="welcome"><div class="modal"><div class="tag">A new life begins</div><h1>Welcome to<br><span style="color:#759b68">EARTH 3000</span></h1><p class="muted">Your first home is waiting. Make it yours, look after yourself and build a life one day at a time.</p><label for="name">What should we call your character?</label><input id="name" maxlength="16" placeholder="Your name" value="Alex"><button id="start">Move into your home →</button><p class="muted">Free browser prototype · Progress stays in this browser</p></div></div>
+<div class="app">
+<main class="main"><header class="top"><div><div class="brand">EARTH <span>3000</span></div><div class="tag">A little world. A life of your own.</div></div><div class="stats"><div class="stat">📅 Day <b id="day">1</b></div><div class="stat">☀️ <b id="clock">08:00</b></div><div class="stat">💵 <b id="cash">250</b></div></div></header>
+<div class="scene" id="scene"><div class="sky"></div><div class="ground"></div>
+<div class="room kitchen"><div class="window"></div><div class="counter"></div></div><div class="room living"><div class="window"></div><div class="sofa"></div><div class="table"></div></div><div class="room bedroom"><div class="bed"><div class="pillow"></div></div></div><div class="room bath"><div style="position:absolute;left:12%;top:20%;font-size:45px">🛁</div><div style="position:absolute;right:15%;top:23%;font-size:35px">🚽</div></div>
+<div class="plant" style="left:3%;top:13%">🪴</div><div class="plant" style="right:3%;top:17%">🌿</div><div class="plant" style="left:4%;bottom:8%">🪴</div>
+<div class="obj" data-act="fridge" style="left:18%;top:27%">🧊<small>Fridge</small></div><div class="obj" data-act="cook" style="left:32%;top:32%">🍳<small>Cook</small></div><div class="obj" data-act="sofa" style="left:66%;top:40%">🛋️<small>Sofa</small></div><div class="obj" data-act="shower" style="left:64%;top:69%">🚿<small>Shower</small></div><div class="obj" data-act="bed" style="left:25%;top:70%">🛏️<small>Bed</small></div><div class="obj" data-act="tv" style="left:84%;top:25%">📺<small>TV</small></div>
+<div id="player">🧍</div><div class="player-label" id="playerLabel">Alex</div><div class="hint">WASD / arrow keys to walk · Click objects to interact</div></div>
+</main>
+<aside class="sidebar">
+<section><div class="tag">Your home</div><h2>Starter House</h2><p class="muted">A cosy little place to begin your story.</p><div class="money">R <span id="sideCash">250</span></div><div class="muted">Your savings</div></section>
+<section><h2>Needs</h2><div id="needs"></div></section>
+<section><h2>Today's goals</h2><div id="tasks"></div></section>
+<section><h2>What now?</h2><div class="action"><button data-act="work">💼 Find work</button><button data-act="shop" class="secondary">🪑 Shop</button><button data-act="explore" class="secondary">🌳 Explore</button><button data-act="sleep" class="secondary">🌙 Sleep</button></div></section>
+<div id="message">Welcome home! Try opening the fridge or sitting on the sofa.</div>
+</aside></div>
+<script>
+const $=s=>document.querySelector(s);let state={name:"Alex",cash:250,day:1,time:8,needs:{Hunger:82,Energy:88,Hygiene:90,Fun:65},tasks:{home:false,food:false,rest:false},x:48,y:58};
+const labels={Hunger:"🍎 Hunger",Energy:"⚡ Energy",Hygiene:"🚿 Hygiene",Fun:"🎮 Fun"};
+function say(t){$("#message").textContent=t}
+function render(){ $("#day").textContent=state.day;$("#clock").textContent=String(Math.floor(state.time)).padStart(2,"0")+":00";$("#cash").textContent=state.cash;$("#sideCash").textContent=state.cash;$("#player").style.left=state.x+"%";$("#player").style.top=state.y+"%";$("#playerLabel").style.left="calc("+state.x+"% - 15px)";$("#playerLabel").style.top="calc("+state.y+"% + 34px)";$("#playerLabel").textContent=state.name;
+$("#needs").innerHTML=Object.entries(state.needs).map(([k,v])=>'<div class="need"><div class="needline"><span>'+labels[k]+'</span><span>'+Math.round(v)+'%</span></div><div class="meter"><i style="width:'+v+'%"></i></div></div>').join("");
+$("#tasks").innerHTML=[["home","Explore your new home"],["food","Eat something"],["rest","Get some rest"]].map(([k,t])=>'<div class="task '+(state.tasks[k]?"done":"")+'">'+(state.tasks[k]?"✓ ":"○ ")+t+'</div>').join("")}
+function tick(n=1){state.time+=n;for(const k in state.needs)state.needs[k]=Math.max(0,state.needs[k]-({Hunger:2,Energy:1.2,Hygiene:.5,Fun:.7}[k])*n);if(state.time>=24){state.time=0;state.day++;say("A new day begins. Your daily needs have been refreshed a little.");state.needs.Energy=Math.min(100,state.needs.Energy+25)}render()}
+function act(a){switch(a){
+case"fridge":state.needs.Hunger=Math.min(100,state.needs.Hunger+15);state.cash=Math.max(0,state.cash-5);state.tasks.food=true;say("You grabbed a snack from the fridge. Hunger improved. (R5)");tick(0.3);break;
+case"cook":if(state.cash<12){say("You need R12 to buy ingredients.");break}state.cash-=12;state.needs.Hunger=Math.min(100,state.needs.Hunger+35);state.tasks.food=true;say("You cooked a fresh meal. Delicious! (R12)");tick(1);break;
+case"sofa":state.needs.Energy=Math.min(100,state.needs.Energy+12);state.needs.Fun=Math.min(100,state.needs.Fun+8);state.tasks.home=true;say("You relax on the sofa. You feel better.");tick(1);break;
+case"shower":state.needs.Hygiene=Math.min(100,state.needs.Hygiene+45);state.tasks.home=true;say("A refreshing shower. You're feeling clean.");tick(1);break;
+case"bed":case"sleep":state.needs.Energy=Math.min(100,state.needs.Energy+55);state.tasks.rest=true;state.tasks.home=true;say("You had a good rest. Ready for the day.");tick(2);break;
+case"tv":state.needs.Fun=Math.min(100,state.needs.Fun+22);say("You watch your favourite show. Fun increased.");tick(1);break;
+case"work":state.cash+=65;state.needs.Energy=Math.max(0,state.needs.Energy-14);say("You finished a short shift and earned R65. More jobs will be added in future updates.");tick(3);break;
+case"shop":if(state.cash<80){say("Save up a little more. A furniture item costs R80.");break}state.cash-=80;state.needs.Fun=Math.min(100,state.needs.Fun+12);say("You bought a new decoration for your home! (R80)");tick(1);break;
+case"explore":state.needs.Fun=Math.min(100,state.needs.Fun+18);say("You explored the neighbourhood. More places are coming soon.");tick(2);break;
+}render();save()}
+function save(){try{localStorage.setItem("earth3000-save",JSON.stringify(state))}catch(e){}}
+function load(){try{let s=JSON.parse(localStorage.getItem("earth3000-save"));if(s)state={...state,...s}}catch(e){}}
+$("#start").onclick=()=>{state.name=($("#name").value.trim()||"Alex").slice(0,16);$("#welcome").style.display="none";render();save();say("Welcome, "+state.name+". Your new life starts today!")};
+document.querySelectorAll("[data-act]").forEach(el=>el.addEventListener("click",()=>act(el.dataset.act)));
+window.addEventListener("keydown",e=>{if($("#welcome").style.display!=="none")return;let k=e.key.toLowerCase(),step=3;if(!["arrowup","arrowdown","arrowleft","arrowright","w","a","s","d"].includes(k))return;e.preventDefault();if(k==="arrowup"||k==="w")state.y=Math.max(8,state.y-step);if(k==="arrowdown"||k==="s")state.y=Math.min(84,state.y+step);if(k==="arrowleft"||k==="a")state.x=Math.max(5,state.x-step);if(k==="arrowright"||k==="d")state.x=Math.min(90,state.x+step);state.tasks.home=true;render();save()});
+load();$("#name").value=state.name;render();if(localStorage.getItem("earth3000-save"))$("#welcome").style.display="none";
+</script>
+</body></html>
